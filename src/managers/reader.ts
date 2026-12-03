@@ -68,14 +68,51 @@ const removeReaderChangedCallback = (refId: String): Promise<void> => {
   return MobilePaymentsSdkReactNative.removeReaderChangedCallback(refId);
 };
 
+let iosReaderObserverRefId: String | undefined;
+let iosReaderListenerCount = 0;
+
+const setIOSReaderChangedCallback = (
+  callback: (event: ReaderChangedEvent) => void
+): (() => void) => {
+  // All iOS listeners receive the same native event.
+  const subscription = readerEventEmitter.addListener(
+    'ReaderChanged',
+    callback
+  );
+  if (iosReaderObserverRefId === undefined) {
+    iosReaderObserverRefId = generateUUID();
+    addReaderChangedCallback(iosReaderObserverRefId);
+  }
+  iosReaderListenerCount++;
+
+  let subscribed = true;
+  return () => {
+    if (!subscribed) {
+      return;
+    }
+
+    subscribed = false;
+    subscription.remove();
+    iosReaderListenerCount--;
+    if (iosReaderListenerCount === 0 && iosReaderObserverRefId !== undefined) {
+      const refId = iosReaderObserverRefId;
+      iosReaderObserverRefId = undefined;
+      removeReaderChangedCallback(refId);
+    }
+  };
+};
+
 export const setReaderChangedCallback = (
   callback: (event: ReaderChangedEvent) => void
 ): (() => void) => {
+  if (Platform.OS === 'ios') {
+    return setIOSReaderChangedCallback(callback);
+  }
+
   const refId = generateUUID();
   addReaderChangedCallback(refId);
   const subscription = readerEventEmitter.addListener(
     Platform.select({
-      ios: 'ReaderChanged', //ios React Emitter not support dynamic
       android: `ReaderChanged-${refId}`,
     }) ?? 'ReaderChanged',
     (changedEvent) => {
