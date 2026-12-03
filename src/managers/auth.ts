@@ -5,7 +5,7 @@ import { AuthorizationState } from '../models/enums';
 export const eventEmitter = new NativeEventEmitter(
   MobilePaymentsSdkReactNative
 );
-export let authorizationObserver: EmitterSubscription;
+export let authorizationObserver: EmitterSubscription | undefined;
 
 // Authorization: https://developer.squareup.com/docs/mobile-payments-sdk/ios/configure-authorize
 export const authorize = (
@@ -54,8 +54,11 @@ export function observeAuthorizationChanges(
   return subscription;
 }
 export function stopObservingAuthorizationChanges() {
-  if (authorizationObserver !== null) {
-    authorizationObserver.remove();
-    removeAuthorizationObserver();
+  if (!authorizationObserver) {
+    return;
   }
+
+  authorizationObserver.remove();
+  authorizationObserver = undefined;
+  removeAuthorizationObserver();
 }
