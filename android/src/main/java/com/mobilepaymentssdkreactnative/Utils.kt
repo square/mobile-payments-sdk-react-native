@@ -293,6 +293,7 @@ private fun Card.toCardMap(): ReadableMap {
   return WritableNativeMap().apply {
     putString("brand", brand.toBrandString())
     putString("cardCoBrand", cardCoBrand.toCoBrandString())
+    putString("coBrand", cardCoBrand.toCoBrandString())
     putString("lastFourDigits", lastFourDigits)
     putInt("expirationMonth", expirationMonth)
     putInt("expirationYear", expirationYear)
@@ -347,7 +348,7 @@ fun AuthorizedLocation.toLocationMap(): WritableMap {
     putString("id", locationId)
     putString("currencyCode", currencyCode.name)
     putString("name", name)
-    putString("mcc", merchantId)
+    putNull("mcc")
     putString("merchantId", merchantId)
     putString("businessName", businessName)
     putBoolean("cardProcessingActivated", cardProcessingActivated)
@@ -390,11 +391,7 @@ fun ReaderInfo.toReaderInfoMap(): WritableMap {
       "firmwareInfo",
       firmwareInfo.toFirmwareInfoMap()
     )
-    putArray("supportedCardEntryMethods", WritableNativeArray().apply {
-      supportedCardEntryMethods.forEach {
-        pushString(it.toEntryMethodString())
-      }
-    })
+    putArray("supportedCardEntryMethods", supportedCardEntryMethods.toCardEntryMethodsArray())
     putBoolean("isForgettable", isForgettable)
     putBoolean("isBlinkable", isBlinkable)
     putArray("warnings", WritableNativeArray().apply {
@@ -575,9 +572,11 @@ fun Set<CardEntryMethod>.toCardEntryMethodsArray(): WritableNativeArray {
 }
 
 fun ReadableMap.toTimeOfDay(): TimeOfDay {
-  val hour = requireNotNull(getIntOrNull("hour")) { "hour is required" }
-  val minute = requireNotNull(getIntOrNull("minute")) { "minute is required" }
-  return TimeOfDay(hour, minute)
+  val hour = getLongOrNull("hour")
+  val minute = getLongOrNull("minute")
+  require(hour != null && hour in 0L..23L) { "hour must be between 0 and 23" }
+  require(minute != null && minute in 0L..59L) { "minute must be between 0 and 59" }
+  return TimeOfDay(hour.toInt(), minute.toInt())
 }
 
 fun ReaderInfo.FirmwareUpdateStatus.toFirmwareUpdateStatusString(): String {

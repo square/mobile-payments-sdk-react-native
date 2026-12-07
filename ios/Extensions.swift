@@ -55,9 +55,9 @@ extension CardInputMethods {
     func toName() -> String {
         return switch self {
         case .chip:
-            "CHIP"
+            "EMV"
         case .contactless:
-            "CONTACLESS"
+            "CONTACTLESS"
         case .swipe:
             "SWIPED"
         default:
@@ -232,16 +232,6 @@ extension TimeOfDay {
       "minute" : minute
     ]
   }
-}
-
-extension CardInputMethods {
-    func toCardEntryMethodList() -> NSArray {
-        var result: [String] = []
-        if contains(.chip) { result.append("EMV") }
-        if contains(.contactless) { result.append("CONTACTLESS") }
-        if contains(.swipe) { result.append("SWIPED") }
-        return result as NSArray
-    }
 }
 
 extension FirmwareUpdateStatus {

@@ -26,9 +26,10 @@ class MobilePaymentsSdkReactNativeModule(private val reactContext: ReactApplicat
   ReactContextBaseJavaModule(reactContext) {
 
   private var paymentHandle: PaymentHandle? = null
+  private var paymentOperation: Any? = null
   private var authStateCallback: CallbackReference? = null
   private var readerChangedCallbacks = mutableMapOf<String, CallbackReference>();
-  private var cardEntryMethodsCallbacks = mutableMapOf<String, CallbackReference>();
+  private var cardEntryMethodsCallback: CallbackReference? = null
   private var pairingHandler: PairingHandle? = null
   // The JS promise for the pairing in flight, kept so stopPairing can settle it: the SDK does not
   // call the pairReader callback after stop().
@@ -228,40 +229,52 @@ class MobilePaymentsSdkReactNativeModule(private val reactContext: ReactApplicat
       return
     }
 
-    if (paymentHandle != null) {
-      promise.reject("PAYMENT_IN_PROGRESS", "A payment is already in progress")
-      return
-    }
-
     reactContext.runOnUiQueueThread {
+      val operation = beginPayment(promise) ?: return@runOnUiQueueThread
       paymentHandle = paymentManager.startPaymentActivity(
         parsedPaymentParameters,
         parsedPromptParameters
       ) { result ->
-        paymentHandle = null
-        when (result) {
-          is Success -> promise.resolve(result.value.toPaymentMap())
-          is Failure -> promise.reject("PAYMENT_FAILED", result.errorMessage, result.toErrorMap())
+        reactContext.runOnUiQueueThread {
+          finishPayment(operation)
+          when (result) {
+            is Success -> promise.resolve(result.value.toPaymentMap())
+            is Failure -> promise.reject("PAYMENT_FAILED", result.errorMessage, result.toErrorMap())
+          }
         }
       }
     }
   }
 
+  private fun beginPayment(promise: Promise): Any? {
+    if (paymentOperation != null) {
+      promise.reject("PAYMENT_IN_PROGRESS", "A payment is already in progress")
+      return null
+    }
+    return Any().also { paymentOperation = it }
+  }
+
+  private fun finishPayment(operation: Any?) {
+    if (paymentOperation === operation) {
+      paymentOperation = null
+      paymentHandle = null
+    }
+  }
+
   @ReactMethod
   fun cancelPayment(promise: Promise) {
-    val cancelResult = paymentHandle?.cancel()
-    when (cancelResult) {
-      CANCELED -> {
-        paymentHandle = null
-        promise.resolve("Payment successfully canceled")
-      }
-      // The payment is still live, so the handle must stay: dropping it here would disable the
-      // PAYMENT_IN_PROGRESS guard and let a second startPayment launch on top of this one.
-      NOT_CANCELABLE ->
-        promise.reject("PAYMENT_CANCEL_ERROR", "This payment cannot be canceled.")
-      NO_PAYMENT_IN_PROGRESS, null -> {
-        paymentHandle = null
-        promise.reject("PAYMENT_CANCEL_ERROR", "No payment available to cancel.")
+    reactContext.runOnUiQueueThread {
+      when (paymentHandle?.cancel()) {
+        CANCELED -> {
+          finishPayment(paymentOperation)
+          promise.resolve("Payment successfully canceled")
+        }
+        NOT_CANCELABLE ->
+          promise.reject("PAYMENT_CANCEL_ERROR", "This payment cannot be canceled.")
+        NO_PAYMENT_IN_PROGRESS, null -> {
+          finishPayment(paymentOperation)
+          promise.reject("PAYMENT_CANCEL_ERROR", "No payment available to cancel.")
+        }
       }
     }
   }
@@ -349,11 +362,15 @@ class MobilePaymentsSdkReactNativeModule(private val reactContext: ReactApplicat
   fun completePayment(paymentId: String, promise: Promise) {
     reactContext.runOnUiQueueThread {
       val paymentManager = MobilePaymentsSdk.paymentManager()
-      paymentManager.completePayment(paymentId) { result ->
-        when (result) {
-          is Success -> promise.resolve(result.value.toPaymentMap())
-          is Failure ->
-            promise.reject("COMPLETE_PAYMENT_FAILED", result.errorMessage, result.toErrorMap())
+      val operation = beginPayment(promise) ?: return@runOnUiQueueThread
+      paymentHandle = paymentManager.completePayment(paymentId) { result ->
+        reactContext.runOnUiQueueThread {
+          finishPayment(operation)
+          when (result) {
+            is Success -> promise.resolve(result.value.toPaymentMap())
+            is Failure ->
+              promise.reject("COMPLETE_PAYMENT_FAILED", result.errorMessage, result.toErrorMap())
+          }
         }
       }
     }
@@ -374,29 +391,22 @@ class MobilePaymentsSdkReactNativeModule(private val reactContext: ReactApplicat
   }
 
   @ReactMethod
-  fun addAvailableCardEntryMethodsCallback(refId: String, promise: Promise) {
-    val paymentManager = MobilePaymentsSdk.paymentManager()
-    val ref = paymentManager.setAvailableCardEntryMethodChangedCallback { methods ->
-      emitEvent(
-        reactContext,
-        "AvailableCardEntryMethodsChanged-${refId}",
-        WritableNativeMap().apply {
-          putArray("methods", methods.toCardEntryMethodsArray())
+  fun setAvailableCardEntryMethodChangedCallback(enabled: Boolean) {
+    if (!enabled) {
+      cardEntryMethodsCallback?.clear()
+      cardEntryMethodsCallback = null
+    } else if (cardEntryMethodsCallback == null) {
+      cardEntryMethodsCallback = MobilePaymentsSdk.paymentManager()
+        .setAvailableCardEntryMethodChangedCallback { methods ->
+          emitEvent(
+            reactContext,
+            "AvailableCardEntryMethodsChanged",
+            WritableNativeMap().apply {
+              putArray("methods", methods.toCardEntryMethodsArray())
+            }
+          )
         }
-      )
     }
-    cardEntryMethodsCallbacks.put(refId, ref)
-    promise.resolve(refId)
-  }
-
-  @ReactMethod
-  fun removeAvailableCardEntryMethodsCallback(refId: String, promise: Promise) {
-    val ref = cardEntryMethodsCallbacks.get(refId)
-    if (ref != null) {
-      ref.clear()
-      cardEntryMethodsCallbacks.remove(refId)
-    }
-    promise.resolve(null)
   }
 
   @ReactMethod
@@ -469,7 +479,7 @@ class MobilePaymentsSdkReactNativeModule(private val reactContext: ReactApplicat
   fun setPreferredFirmwareUpdateTime(time: ReadableMap?, promise: Promise) {
     val timeOfDay = try {
       time?.toTimeOfDay()
-    } catch (e: IllegalArgumentException) {
+    } catch (e: RuntimeException) {
       promise.reject("INVALID_TIME_OF_DAY", "hour and minute are required and must form a valid time of day", e)
       return
     }

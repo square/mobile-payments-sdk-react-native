@@ -35,7 +35,7 @@ export type Location = {
   id: String;
   currencyCode: String;
   name: String;
-  mcc: String;
+  mcc: string | null;
   merchantId?: string;
   businessName?: string;
   cardProcessingActivated?: boolean;
@@ -50,7 +50,7 @@ export type OnlinePayment = {
   amountMoney: Money;
   appFeeMoney: Money;
   cardDetails: CardPaymentDetails;
-  createdAt: Date;
+  createdAt: string;
   customerId: String;
   id: String;
   locationId: String;
@@ -60,7 +60,7 @@ export type OnlinePayment = {
   status: PaymentStatus;
   tipMoney: Money;
   totalMoney: Money;
-  updatedAt: Date;
+  updatedAt: string;
   paymentType?: PaymentType;
   cashDetails?: CashPaymentDetails;
   teamMemberId?: string;
@@ -75,7 +75,7 @@ export type OfflinePayment = {
   amountMoney: Money;
   appFeeMoney: Money;
   cardDetails: OfflineCardPaymentDetails;
-  createdAt: Date;
+  createdAt: string;
   id: String;
   localId: String;
   locationId: String;
@@ -85,8 +85,8 @@ export type OfflinePayment = {
   sourceType: SourceType;
   tipMoney: Money;
   totalMoney: Money;
-  updatedAt: Date;
-  uploadedAt: Date;
+  updatedAt: string;
+  uploadedAt: string | null;
   paymentType?: PaymentType;
   cashDetails?: CashPaymentDetails;
 };
@@ -156,7 +156,7 @@ export type Capabilities = {
 };
 
 export type PaymentProcessingFee = {
-  effectiveAt: Date;
+  effectiveAt: string;
   type: PaymentProcessingFeeType;
   amountMoney: Money;
 };
@@ -182,7 +182,7 @@ export type PromptParameters = {
 export type Payment = {
   amountMoney: Money;
   appFeeMoney: Money;
-  createdAt: Date;
+  createdAt: string;
   id: String;
   locationId: String;
   orderId: String;
@@ -190,7 +190,7 @@ export type Payment = {
   sourceType: SourceType;
   tipMoney: Money;
   totalMoney: Money;
-  updatedAt: Date;
+  updatedAt: string;
   paymentType?: PaymentType;
   status?: PaymentStatus | OfflinePaymentStatus;
   cardDetails?: CardPaymentDetails | OfflineCardPaymentDetails;
@@ -204,7 +204,7 @@ export type Payment = {
   receiptUrl?: string;
   statementDescription?: string;
   localId?: string;
-  uploadedAt?: Date;
+  uploadedAt?: string | null;
 };
 
 export type ReaderBatteryStatus = {
@@ -230,7 +230,7 @@ export type ReaderFirmwareInfo = {
   updatePercentage: Number;
   version: String;
   updateStatus?: FirmwareUpdateStatus;
-  updateTime?: Date;
+  updateTime?: string | null;
 };
 
 export type ReaderStatus = {
@@ -284,5 +284,5 @@ export type SdkSettings = {
 export type IdempotencyKeyData = {
   idempotencyKey: string;
   paymentAttemptId: string;
-  updatedAt: Date;
+  updatedAt: string;
 };

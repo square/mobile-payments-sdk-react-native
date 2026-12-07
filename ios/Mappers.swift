@@ -178,8 +178,7 @@ class Mappers {
             "supportedCardEntryMethods" : reader.supportedInputMethods.toList(),
             "warnings" : reader.warnings.toList(),
             "connectionType" : reader.connectionType.toName(),
-            "isRebootable" : reader.isRebootable,
-            "supportedCardEntryMethods" : reader.supportedInputMethods.toList()
+            "isRebootable" : reader.isRebootable
         ]
     }
 }

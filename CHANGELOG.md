@@ -1,16 +1,19 @@
 ## Changelog
 
-### v2026.12.1 Dec 1, 2026
+### v2026.12.2
 
+* **Breaking:** `PaymentStatus`, `OfflinePaymentStatus`, `CardPaymentStatus`, `EntryMethod`, `CardEntryMethod`, `CardBrand`, and `CardCoBrand` now use the strings returned by the bridge. Use `PaymentStatus.COMPLETED` in place of `PaymentStatus.COMPLETE`. `PaymentStatus` also includes the iOS values `INITIALIZED` and `PENDING`. Payment and firmware timestamps are typed as ISO 8601 strings.
+* **Breaking (iOS):** Reader card-entry methods now report `EMV` for chip insertion and `CONTACTLESS` for contactless entry, matching Android.
+* **Breaking (Android):** Location `mcc` now returns `null`. It previously contained the merchant ID.
 * Add `getSdkSettings()` to retrieve the SDK version, environment, and security compliance version.
 * Add `getTrackingConsentState()` and `updateTrackingConsent(granted)`, along with the `TrackingConsentState` enum.
 * Add `getIdempotencyKey(paymentAttemptId)` to retrieve the SDK-generated key for a payment attempt, and `isPaymentInProgress()` to check for an active payment.
-* Add `getAvailableCardEntryMethods()` and `setAvailableCardEntryMethodsCallback(callback)` to query and observe the available card entry methods.
-* **Android:** Add `completePayment(paymentId)` to capture a payment started with `autocomplete: false`. Pass the server-assigned `Payment.id`.
+* Add `getAvailableCardEntryMethods()` and `setAvailableCardEntryMethodsCallback(callback)` to query and observe the available card entry methods. Multiple subscribers can unsubscribe independently.
+* **Android:** Add `completePayment(paymentId)` to capture a payment started with `autocomplete: false`. Pass the server-assigned `Payment.id`. `cancelPayment()` can cancel the operation if the SDK allows it.
 * **Android:** Add `getAllIdempotencyKeys()`, which returns a list of `IdempotencyKeyData` records.
-* Add `setPreferredFirmwareUpdateTime(time)` and `setReducedChargingModeEnabled(enabled)`. Pass `null` to clear the preferred firmware update time.
+* Add `setPreferredFirmwareUpdateTime(time)` and `setReducedChargingModeEnabled(enabled)`. Pass `null` to clear the preferred firmware update time. Android rejects missing, null, fractional, or out-of-range time fields with `INVALID_TIME_OF_DAY`.
 * Online and offline payment results now include `paymentType` and `cashDetails`. Online results also include `status`, `cardDetails`, `customerId`, `note`, and `teamMemberId` when available. Online card details include applied surcharge details when available.
-* **Android:** Online payment results also expose `receiptNumber`, `receiptUrl`, `statementDescription`, `capabilities`, and `processingFee`. Online card details expose `verificationMethod`, `verificationResults`, and `Card.bin` when available.
+* **Android:** Online payment results also expose `receiptNumber`, `receiptUrl`, `statementDescription`, `capabilities`, and `processingFee`. Online card details expose `verificationMethod`, `verificationResults`, and `Card.bin` when available. Android exposes the co-brand as `Card.coBrand` and retains the legacy `cardCoBrand` key.
 * **iOS:** Offline payment results, including those from `OfflinePaymentQueue.getPayments()`, now expose `localId`, `status`, `uploadedAt`, and `cardDetails` when available.
 * Reader information now exposes `connectionType`. Firmware information exposes `updateStatus` and `updateTime` when available. On iOS, reader information also exposes `isRebootable`, and reader status can include a title and detail.
 * **Android:** Location information now includes `merchantId`, `businessName`, and `cardProcessingActivated`.

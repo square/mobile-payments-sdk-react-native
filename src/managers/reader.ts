@@ -1,9 +1,6 @@
-import {
-  Platform,
-  NativeEventEmitter,
-  type EmitterSubscription,
-} from 'react-native';
+import { Platform, type EmitterSubscription } from 'react-native';
 import MobilePaymentsSdkReactNative from '../base_sdk';
+import { generateUUID, nativeEventEmitter } from '../internal/events';
 import type {
   ReaderChangedEvent,
   ReaderInfo,
@@ -12,9 +9,7 @@ import type {
 } from '../models/objects';
 import type { PowerMode, RetryConnectionResult } from '../models/enums';
 
-export const readerEventEmitter = new NativeEventEmitter(
-  MobilePaymentsSdkReactNative
-);
+export const readerEventEmitter = nativeEventEmitter;
 export let readerChangesObserver: EmitterSubscription;
 
 export const getReaders = (): Promise<ReaderInfo[]> => {
@@ -187,7 +182,3 @@ export namespace TapToPaySettings {
     })!();
   };
 }
-
-const generateUUID = (): String => {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-};

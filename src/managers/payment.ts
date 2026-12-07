@@ -1,6 +1,6 @@
 import MobilePaymentsSdkReactNative from '../base_sdk';
 import { Platform } from 'react-native';
-import { generateUUID, nativeEventEmitter } from '../internal/events';
+import { nativeEventEmitter } from '../internal/events';
 import type { CardEntryMethod } from '../models/enums';
 import type {
   IdempotencyKeyData,
@@ -52,23 +52,33 @@ export const getAvailableCardEntryMethods = (): Promise<CardEntryMethod[]> => {
   return MobilePaymentsSdkReactNative.getAvailableCardEntryMethods();
 };
 
+let cardEntryMethodListenerCount = 0;
+
 export const setAvailableCardEntryMethodsCallback = (
   callback: (methods: CardEntryMethod[]) => void
 ): (() => void) => {
-  const refId = generateUUID();
-  MobilePaymentsSdkReactNative.addAvailableCardEntryMethodsCallback(refId);
   const subscription = nativeEventEmitter.addListener(
-    Platform.select({
-      ios: 'AvailableCardEntryMethodsChanged',
-      android: `AvailableCardEntryMethodsChanged-${refId}`,
-    }) ?? 'AvailableCardEntryMethodsChanged',
-    (event: { methods: CardEntryMethod[] }) => {
-      callback(event.methods);
-    }
+    'AvailableCardEntryMethodsChanged',
+    (event: { methods: CardEntryMethod[] }) => callback(event.methods)
   );
+  cardEntryMethodListenerCount += 1;
+  if (cardEntryMethodListenerCount === 1) {
+    MobilePaymentsSdkReactNative.setAvailableCardEntryMethodChangedCallback(
+      true
+    );
+  }
+
+  let removed = false;
   return () => {
+    if (removed) return;
+    removed = true;
     subscription.remove();
-    MobilePaymentsSdkReactNative.removeAvailableCardEntryMethodsCallback(refId);
+    cardEntryMethodListenerCount -= 1;
+    if (cardEntryMethodListenerCount === 0) {
+      MobilePaymentsSdkReactNative.setAvailableCardEntryMethodChangedCallback(
+        false
+      );
+    }
   };
 };
 

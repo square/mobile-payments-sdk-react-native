@@ -16,7 +16,7 @@ class MobilePaymentsSdkReactNative: RCTEventEmitter {
     private var paymentHandle: PaymentHandle?
 
     private var readersObservers: [String: ReaderObserver] = [:]
-    private var cardInputMethodsObservers: [String: AvailableCardInputMethodsObserver] = [:]
+    private var cardInputMethodsObserver: MobilePaymentsCardInputMethodsObserver?
     private var pairingResolveBlock: RCTPromiseResolveBlock?
     private var pairingRejectBlock: RCTPromiseRejectBlock?
     private var pairingHandler: PairingHandle?
@@ -455,24 +455,20 @@ class MobilePaymentsSdkReactNative: RCTEventEmitter {
 
     @objc(getAvailableCardEntryMethods:withRejecter:)
     func getAvailableCardEntryMethods(resolve: RCTPromiseResolveBlock, reject: RCTPromiseRejectBlock) {
-        resolve(mobilePaymentsSDK.paymentManager.availableCardInputMethods.toCardEntryMethodList())
+        resolve(mobilePaymentsSDK.paymentManager.availableCardInputMethods.toList())
     }
 
-    @objc(addAvailableCardEntryMethodsCallback:withResolve:withRejecter:)
-    func addAvailableCardEntryMethodsCallback(refId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        let observer = MobilePaymentsCardInputMethodsObserver(emitter: self)
-        mobilePaymentsSDK.paymentManager.add(observer)
-        cardInputMethodsObservers[refId] = observer
-        resolve(refId)
-    }
-
-    @objc(removeAvailableCardEntryMethodsCallback:withResolve:withRejecter:)
-    func removeAvailableCardEntryMethodsCallback(refId: String, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) {
-        if let observer = cardInputMethodsObservers[refId] {
-            mobilePaymentsSDK.paymentManager.remove(observer)
-            cardInputMethodsObservers.removeValue(forKey: refId)
+    @objc(setAvailableCardEntryMethodChangedCallback:)
+    func setAvailableCardEntryMethodChangedCallback(enabled: Bool) {
+        let paymentManager = mobilePaymentsSDK.paymentManager
+        if enabled, cardInputMethodsObserver == nil {
+            let observer = MobilePaymentsCardInputMethodsObserver(emitter: self)
+            cardInputMethodsObserver = observer
+            paymentManager.add(observer)
+        } else if !enabled, let observer = cardInputMethodsObserver {
+            paymentManager.remove(observer)
+            cardInputMethodsObserver = nil
         }
-        resolve(NSNull())
     }
 
     @objc(getReaders:withRejecter:)
@@ -668,7 +664,7 @@ class MobilePaymentsCardInputMethodsObserver: AvailableCardInputMethodsObserver 
     func availableCardInputMethodsDidChange(_ cardInputMethods: CardInputMethods) {
         emitter.sendEvent(
             withName: "AvailableCardEntryMethodsChanged",
-            body: ["methods": cardInputMethods.toCardEntryMethodList()]
+            body: ["methods": cardInputMethods.toList()]
         )
     }
 }

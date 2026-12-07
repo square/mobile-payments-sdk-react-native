@@ -100,13 +100,7 @@ RCT_EXTERN_METHOD(isPaymentInProgress:(RCTPromiseResolveBlock)resolve
 RCT_EXTERN_METHOD(getAvailableCardEntryMethods:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
 
-RCT_EXTERN_METHOD(addAvailableCardEntryMethodsCallback:(NSString *)refId
-                  withResolve:(RCTPromiseResolveBlock)resolve
-                  withRejecter:(RCTPromiseRejectBlock)reject)
-
-RCT_EXTERN_METHOD(removeAvailableCardEntryMethodsCallback:(NSString *)refId
-                  withResolve:(RCTPromiseResolveBlock)resolve
-                  withRejecter:(RCTPromiseRejectBlock)reject)
+RCT_EXTERN_METHOD(setAvailableCardEntryMethodChangedCallback:(BOOL)enabled)
 
 RCT_EXTERN_METHOD(getReaders:(RCTPromiseResolveBlock)resolve
                   withRejecter:(RCTPromiseRejectBlock)reject)
