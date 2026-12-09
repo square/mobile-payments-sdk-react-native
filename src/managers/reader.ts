@@ -1,19 +1,15 @@
-import {
-  Platform,
-  NativeEventEmitter,
-  type EmitterSubscription,
-} from 'react-native';
+import { Platform, type EmitterSubscription } from 'react-native';
 import MobilePaymentsSdkReactNative from '../base_sdk';
+import { generateUUID, nativeEventEmitter } from '../internal/events';
 import type {
   ReaderChangedEvent,
   ReaderInfo,
   ReaderSettings,
+  TimeOfDay,
 } from '../models/objects';
 import type { PowerMode, RetryConnectionResult } from '../models/enums';
 
-export const readerEventEmitter = new NativeEventEmitter(
-  MobilePaymentsSdkReactNative
-);
+export const readerEventEmitter = nativeEventEmitter;
 export let readerChangesObserver: EmitterSubscription;
 
 export const getReaders = (): Promise<ReaderInfo[]> => {
@@ -42,6 +38,18 @@ export const rebootReader = (id: string): Promise<void> => {
     android: () =>
       Promise.reject(new Error('This feature is only available on iOS.')),
   })!();
+};
+
+export const setPreferredFirmwareUpdateTime = (
+  time: TimeOfDay | null
+): Promise<void> => {
+  return MobilePaymentsSdkReactNative.setPreferredFirmwareUpdateTime(time);
+};
+
+export const setReducedChargingModeEnabled = (
+  enabled: boolean
+): Promise<void> => {
+  return MobilePaymentsSdkReactNative.setReducedChargingModeEnabled(enabled);
 };
 
 export const isPairingInProgress = (): Promise<boolean> => {
@@ -174,7 +182,3 @@ export namespace TapToPaySettings {
     })!();
   };
 }
-
-const generateUUID = (): String => {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-};

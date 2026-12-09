@@ -96,6 +96,12 @@ Method                                                    | Returns             
 --------------------------------------------------------- | --------------------------------- | ---
 [startPayment](#startPayment) | Payment | Starts a payment taking payment and prompt parameters, and returns a Payment object, or an error including a PaymentError.
 [cancelPayment](#cancelPayment) | void | Cancels an ongoing payment, if possible.
+`completePayment(paymentId)` | Promise<Payment> | Android only. Captures a payment started with `autocomplete: false`. Use the server-assigned `Payment.id`.
+`getIdempotencyKey(paymentAttemptId)` | Promise<string or null> | Returns the SDK-generated key for the attempt, or null if unavailable.
+`getAllIdempotencyKeys()` | Promise<IdempotencyKeyData[]> | Android only. Each record contains `idempotencyKey`, `paymentAttemptId`, and an ISO 8601 `updatedAt` timestamp.
+`isPaymentInProgress()` | Promise<boolean> | Indicates whether the native SDK has an active payment.
+`getAvailableCardEntryMethods()` | Promise<CardEntryMethod[]> | Returns the currently available methods using `EMV`, `CONTACTLESS`, and `SWIPED`.
+`setAvailableCardEntryMethodsCallback(callback)` | () => void | Subscribes to changes in the available methods. Call the returned function to unsubscribe. Each active subscriber receives updates.
 
 
 ## Method details
@@ -124,6 +130,10 @@ Method                                                    | Returns             
 [showMockReaderUI](#showMockReaderUI) | void | Shows the mock reader UI, which allows to connect mock readers and simulate card interactions.
 [hideMockReaderUI](#hideMockReaderUI) | void | Hides the mock reader UI.
 [setUsbPowerMode](#setUsbPowerMode) | void | Sets the USB power mode applied to connected readers (iOS only).
+`setPreferredFirmwareUpdateTime(time)` | Promise<void> | Sets the preferred update time using integer `hour` (0–23) and `minute` (0–59). Pass `null` to clear it.
+`setReducedChargingModeEnabled(enabled)` | Promise<void> | Enables or disables reduced charging mode.
+
+`ReaderInfo.supportedCardEntryMethods` uses the same values as `getAvailableCardEntryMethods()`. Reader information includes `connectionType` and, on iOS, `isRebootable`. Firmware information can include `updateStatus` and an ISO 8601 `updateTime`.
 
 
 ## Method details
@@ -155,7 +165,7 @@ mode | PowerMode | `DEFAULT`, `POWER_ONLY` or `FULL`.
 * **On failure**: throws `INVALID_POWER_MODE` if the mode is not a `PowerMode` value.
 
 ---
-### Settings (reader.ts)
+### Settings (settings.ts)
 
 The Settings Manager provides an optional device management UI that you can use in your application and provides details about the current SDK version and environment.
 
@@ -165,6 +175,9 @@ Method                                                    | Returns             
 [getEnvironment](#getEnvironment) | String | Returns the current environment the SDK was initialized on.
 [getSdkVersion](#getSdkVersion) | String | Returns the current Mobile Payments SDK version.
 [getMpocVersion](#getMpocVersion) | String | Returns the MPoC (Mobile Payments on COTS) version of the SDK.
+`getSdkSettings()` | Promise<SdkSettings> | Returns `sdkVersion`, `sdkEnvironment`, and `securityComplianceVersion`.
+`getTrackingConsentState()` | Promise<TrackingConsentState> | Returns `PENDING`, `GRANTED`, `DENIED`, or `NOT_REQUIRED`.
+`updateTrackingConsent(granted)` | Promise<void> | Updates tracking consent using a boolean.
 
 ### TapToPaySettings Namespace
 
@@ -255,7 +268,10 @@ Field             | Type                    | Description
 id | String | The location ID, to be used in methods that require a `locationId` parameter.
 currencyCode | String | A three-letter string representing the currency code.
 name   | String | The location's name.
-mcc | String | Merchant category code, a 4-digit code representing the merchant's category in Square systems.
+mcc | string or null | Four-digit merchant category code on iOS. Android returns `null`.
+merchantId | string | Merchant identifier on Android.
+businessName | string | Business name on Android.
+cardProcessingActivated | boolean | Whether card processing is active on Android.
 
 ---
 ### Payment
@@ -267,14 +283,19 @@ Field             | Type                    | Description
 id | String | The server-side ID for this payment.
 amountMoney | Money | The amount of money to accept for this payment, not including tipMoney.
 appFeeMoney | Money | The amount of money the developer is taking as a fee for facilitating the payment on behalf of the seller.
-createdAt | Date | Timestamp of when the payment was created.
+createdAt | string | ISO 8601 timestamp of when the payment was created.
 locationId | String | The location ID to associate with the payment. If not specified, the default location is used.
 orderId | String | Associate a previously created order with this payment. This must be a valid orderId in Square' systems.
 referenceId | String | A user-defined ID to associate with the payment. You can use this field to associate the payment to an entity in an external system. For example, you might specify an order ID that is generated by a third-party shopping cart.
 sourceType | SourceType | The source type for this payment.
 tipMoney | Money | The amount designated as a tip, in addition to amountMoney
 totalMoney | Money | The total money for the payment, including amountMoney and tipMoney.
-updatedAt | Date | Timestamp of when the payment was last updated.
+updatedAt | string | ISO 8601 timestamp of when the payment was last updated.
+paymentType | PaymentType | `ONLINE` or `OFFLINE`, when available.
+status | PaymentStatus or OfflinePaymentStatus | String status such as `COMPLETED` for online payments or `QUEUED` for offline payments.
+cashDetails | CashPaymentDetails | Cash amounts, when available.
+cardDetails | CardPaymentDetails or OfflineCardPaymentDetails | Card details when available, including `card.coBrand` for online card payments.
+uploadedAt | string | ISO 8601 timestamp for uploaded offline payments, when available.
 
 ---
 

@@ -55,9 +55,9 @@ extension CardInputMethods {
     func toName() -> String {
         return switch self {
         case .chip:
-            "CHIP"
+            "EMV"
         case .contactless:
-            "CONTACLESS"
+            "CONTACTLESS"
         case .swipe:
             "SWIPED"
         default:
@@ -90,7 +90,9 @@ extension ReaderFirmwareInfo {
         return [
             "failureReason" : failureReason?.localizedDescription ?? NSNull(),
             "updatePercentage" : updatePercentage,
-            "version" : version
+            "version" : version,
+            "updateStatus" : updateStatus.toName(),
+            "updateTime" : updateTime?.ISO8601Format() ?? NSNull()
         ]
     }
 }
@@ -230,4 +232,38 @@ extension TimeOfDay {
       "minute" : minute
     ]
   }
+}
+
+extension FirmwareUpdateStatus {
+    func toName() -> String {
+        return switch self {
+        case FirmwareUpdateStatus.none:
+            "NONE"
+        case .pending:
+            "PENDING"
+        case .inProgress:
+            "IN_PROGRESS"
+        case .failed:
+            "FAILED"
+        default:
+            "NONE"
+        }
+    }
+}
+
+extension ReaderConnectionType {
+    func toName() -> String {
+        return switch self {
+        case .usb:
+            "USB"
+        case .bluetooth:
+            "BLUETOOTH"
+        case .audio:
+            "AUDIO"
+        case .embedded:
+            "EMBEDDED"
+        default:
+            "UNKNOWN"
+        }
+    }
 }

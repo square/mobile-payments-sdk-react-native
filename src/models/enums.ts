@@ -18,40 +18,40 @@ export enum AuthorizationState {
 }
 
 export enum CardBrand {
-  ALIPAY,
-  AMERICAN_EXPRESS,
-  CASH_APP,
-  CHINA_UNION_PAY,
-  DISCOVER,
-  DISCOVER_DINERS,
-  EBT,
-  EFTPOS,
-  FELICA,
-  ID,
-  INTERAC,
-  JCB,
-  MASTERCARD,
-  OTHER_BRAND,
-  SQUARE_CAPITAL_CARD,
-  SQUARE_GIFT_CARD,
-  SUICA,
-  UNKNOWN,
-  VISA,
+  ALIPAY = 'ALIPAY',
+  AMERICAN_EXPRESS = 'AMERICAN_EXPRESS',
+  CASH_APP = 'CASH_APP',
+  CHINA_UNION_PAY = 'CHINA_UNION_PAY',
+  DISCOVER = 'DISCOVER',
+  DISCOVER_DINERS = 'DISCOVER_DINERS',
+  EBT = 'EBT',
+  EFTPOS = 'EFTPOS',
+  FELICA = 'FELICA',
+  ID = 'ID',
+  INTERAC = 'INTERAC',
+  JCB = 'JCB',
+  MASTERCARD = 'MASTERCARD',
+  OTHER_BRAND = 'OTHER_BRAND',
+  SQUARE_CAPITAL_CARD = 'SQUARE_CAPITAL_CARD',
+  SQUARE_GIFT_CARD = 'SQUARE_GIFT_CARD',
+  SUICA = 'SUICA',
+  UNKNOWN = 'UNKNOWN',
+  VISA = 'VISA',
 }
 
 export enum CardCoBrand {
-  AFTERPAY,
-  CLEARPAY,
-  NONE,
-  UNKNOWN,
+  AFTERPAY = 'AFTERPAY',
+  CLEARPAY = 'CLEARPAY',
+  NONE = 'NONE',
+  UNKNOWN = 'UNKNOWN',
 }
 
 export enum CardPaymentStatus {
-  AUTHORIZED,
-  CAPTURED,
-  VOIDED,
-  FAILED,
-  UNKNOWN,
+  AUTHORIZED = 'AUTHORIZED',
+  CAPTURED = 'CAPTURED',
+  VOIDED = 'VOIDED',
+  FAILED = 'FAILED',
+  UNKNOWN = 'UNKNOWN',
 }
 
 export enum CardInsertionStatus {
@@ -75,12 +75,12 @@ export enum DelayAction {
 }
 
 export enum EntryMethod {
-  KEYED,
-  SWIPED,
-  EMV,
-  CONTACTLESS,
-  ON_FILE,
-  UNKNOWN,
+  KEYED = 'KEYED',
+  SWIPED = 'SWIPED',
+  EMV = 'EMV',
+  CONTACTLESS = 'CONTACTLESS',
+  ON_FILE = 'ON_FILE',
+  UNKNOWN = 'UNKNOWN',
 }
 
 export enum Environment {
@@ -89,11 +89,13 @@ export enum Environment {
 }
 
 export enum PaymentStatus {
-  APPROVED,
-  COMPLETE,
-  CANCELED,
-  FAILED,
-  UNKNOWN,
+  APPROVED = 'APPROVED',
+  COMPLETED = 'COMPLETED',
+  INITIALIZED = 'INITIALIZED',
+  PENDING = 'PENDING',
+  CANCELED = 'CANCELED',
+  FAILED = 'FAILED',
+  UNKNOWN = 'UNKNOWN',
 }
 
 export enum PromptMode {
@@ -235,10 +237,9 @@ export enum ReaderUnavailableReason {
 }
 
 export enum CardEntryMethod {
-  CHIP,
-  EMV,
-  CONTACTLESS,
-  SWIPED,
+  EMV = 'EMV',
+  CONTACTLESS = 'CONTACTLESS',
+  SWIPED = 'SWIPED',
 }
 
 // Offline Mode Enums
@@ -249,12 +250,12 @@ export enum OfflinePaymentQueueError {
 }
 
 export enum OfflinePaymentStatus {
-  QUEUED,
-  UPLOADED,
-  FAILED_TO_UPLOAD,
-  FAILED_TO_PROCESS,
-  PROCESSED,
-  UNKNOWN,
+  QUEUED = 'QUEUED',
+  UPLOADED = 'UPLOADED',
+  FAILED_TO_UPLOAD = 'FAILED_TO_UPLOAD',
+  FAILED_TO_PROCESS = 'FAILED_TO_PROCESS',
+  PROCESSED = 'PROCESSED',
+  UNKNOWN = 'UNKNOWN',
 }
 
 export enum ProcessingMode {
@@ -280,4 +281,50 @@ export enum PowerMode {
   DEFAULT = 'DEFAULT',
   POWER_ONLY = 'POWER_ONLY',
   FULL = 'FULL',
+}
+
+export enum TrackingConsentState {
+  PENDING = 'PENDING',
+  GRANTED = 'GRANTED',
+  DENIED = 'DENIED',
+  NOT_REQUIRED = 'NOT_REQUIRED',
+}
+
+export enum ReaderConnectionType {
+  USB = 'USB',
+  BLUETOOTH = 'BLUETOOTH',
+  AUDIO = 'AUDIO',
+  EMBEDDED = 'EMBEDDED',
+  UNKNOWN = 'UNKNOWN',
+}
+
+export enum FirmwareUpdateStatus {
+  NONE = 'NONE',
+  PENDING = 'PENDING',
+  IN_PROGRESS = 'IN_PROGRESS',
+  FAILED = 'FAILED',
+}
+
+export enum PaymentType {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}
+
+export enum VerificationMethod {
+  PIN = 'PIN',
+  SIGNATURE = 'SIGNATURE',
+  PIN_AND_SIGNATURE = 'PIN_AND_SIGNATURE',
+  ON_DEVICE = 'ON_DEVICE',
+  NONE = 'NONE',
+}
+
+export enum VerificationResult {
+  SUCCESS = 'SUCCESS',
+  FAILURE = 'FAILURE',
+  UNKNOWN = 'UNKNOWN',
+}
+
+export enum PaymentProcessingFeeType {
+  INITIAL = 'INITIAL',
+  ADJUSTMENT = 'ADJUSTMENT',
 }
