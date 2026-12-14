@@ -1,6 +1,6 @@
 ## Changelog
 
-### v2026.12.2
+### v2026.12.1 Dic 14, 2026
 
 * **Breaking:** `PaymentStatus`, `OfflinePaymentStatus`, `CardPaymentStatus`, `EntryMethod`, `CardEntryMethod`, `CardBrand`, and `CardCoBrand` now use the strings returned by the bridge. Use `PaymentStatus.COMPLETED` in place of `PaymentStatus.COMPLETE`. `PaymentStatus` also includes the iOS values `INITIALIZED` and `PENDING`. Payment and firmware timestamps are typed as ISO 8601 strings.
 * **Breaking (iOS):** Reader card-entry methods now report `EMV` for chip insertion and `CONTACTLESS` for contactless entry, matching Android.
